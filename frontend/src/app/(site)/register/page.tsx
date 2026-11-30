@@ -82,9 +82,12 @@ export default function RegisterPage() {
         <form onSubmit={handleRegister} className="mt-8 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-foreground">Full Name *</label>
+              <label htmlFor="reg-name" className="block text-xs font-medium text-foreground">Full Name *</label>
               <input
+                id="reg-name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 required
                 value={formData.fullName}
                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
@@ -94,9 +97,12 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground">Email Address *</label>
+              <label htmlFor="reg-email" className="block text-xs font-medium text-foreground">Email Address *</label>
               <input
+                id="reg-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -107,10 +113,13 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-foreground">Password * (Min 8 characters)</label>
+            <label htmlFor="reg-password" className="block text-xs font-medium text-foreground">Password * (Min 8 characters)</label>
             <div className="relative mt-1">
               <input
+                id="reg-password"
+                name="password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
                 required
                 minLength={8}
                 value={formData.password}
@@ -132,9 +141,12 @@ export default function RegisterPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-foreground">College / University</label>
+              <label htmlFor="reg-college" className="block text-xs font-medium text-foreground">College / University</label>
               <input
+                id="reg-college"
+                name="college"
                 type="text"
+                autoComplete="organization"
                 value={formData.college}
                 onChange={(e) => setFormData({ ...formData, college: e.target.value })}
                 placeholder="e.g. VTU, Pune University"
@@ -143,12 +155,15 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground">Phone / WhatsApp</label>
+              <label htmlFor="reg-phone" className="block text-xs font-medium text-foreground">WhatsApp / Phone Number</label>
               <input
+                id="reg-phone"
+                name="phone"
                 type="tel"
+                autoComplete="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="+91 9876543210"
+                placeholder="e.g. 9876543210"
                 className="field mt-1 text-xs"
               />
             </div>

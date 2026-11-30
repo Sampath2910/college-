@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description:
-    "Browse open-source software projects, notebooks and datasets for college minor and major projects. Every listing shows its original source, author and licence.",
+    "Curated academic software projects, notebooks and architectures for engineering college submissions. Complete turnkey packages with IEEE reports, viva slides and setup.",
   openGraph: { type: "website", siteName: site.name, locale: "en_IN" },
   twitter: { card: "summary" },
 };
@@ -23,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#f6f3ec", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <AuthProvider>{children}</AuthProvider>

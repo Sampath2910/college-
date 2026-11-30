@@ -103,7 +103,7 @@ export default async function ProjectsPage({ searchParams }: Props) {
           <p className="ref">Catalogue</p>
           <h1 className="mt-1 text-4xl sm:text-5xl">{q ? `Results for “${q}”` : "Projects"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Open-source software, notebooks, datasets and models, each shown with its source and licence.
+            Verified academic projects, architectures and datasets ready for college submission, viva defense, and custom build.
           </p>
         </div>
 

@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, MessageSquare, ShieldCheck, Sparkles, Wrench } from "lucide-react";
 import { AcademicPackages } from "@/components/academic-packages";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { JsonLd } from "@/components/json-ld";
 import { ProjectGrid } from "@/components/project-card";
 import { ProjectEnquiryDrawer } from "@/components/project-enquiry-drawer";
-import { fmtDate, fmtNumber } from "@/lib/format";
-import { publicGet } from "@/lib/server-api";
-import { site } from "@/lib/site";
+import { site, whatsappLink } from "@/lib/site";
 import { DIFFICULTIES, PROJECT_TYPES, type ProjectDetail } from "@/lib/types";
+import { publicGet } from "@/lib/server-api";
 
 export const revalidate = 60;
 
@@ -20,9 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = await publicGet<ProjectDetail>(`/projects/${slug}`);
   if (!project) return { title: "Project not found", robots: { index: false } };
-  const description = project.card.shortDescription ?? `${project.card.title}: source, licence and technologies.`;
+  const description = project.card.shortDescription ?? `${project.card.title}: academic project specification, deliverables and implementation help.`;
   return {
-    title: project.card.title,
+    title: `${project.card.title} — Academic Project Kit & Implementation`,
     description: description.slice(0, 160),
     alternates: { canonical: `/projects/${slug}` },
     openGraph: { title: project.card.title, description: description.slice(0, 200), url: `/projects/${slug}`, type: "article" },
@@ -32,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-t pt-7">
-      <h2 className="text-2xl">{title}</h2>
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -57,30 +56,26 @@ export default async function ProjectDetailPage({ params }: Props) {
   if (!project) notFound();
 
   const { card, similar } = project;
-  const github = card.platformCode === "GITHUB";
   const hasWriteUp = Boolean(project.overview || project.problemStatement || project.features?.length || project.objectives?.length || project.modules?.length);
 
   const facts: [string, React.ReactNode][] = [
-    ["Author", project.authorUrl ? <a href={project.authorUrl} target="_blank" rel="noopener noreferrer nofollow" className="link">{project.authorName ?? "View profile"}</a> : (project.authorName ?? "Not stated")],
-    ["Licence", project.licenceUrl ? <a href={project.licenceUrl} target="_blank" rel="noopener noreferrer" className="link">{project.licenceName ?? card.licence}</a> : (project.licenceName ?? card.licence ?? "Not stated by the author")],
+    ["Academic Level", "Final Year / Major Project"],
     ["Type", PROJECT_TYPES[card.projectType] ?? card.projectType],
-    ...(card.difficulty ? ([["Difficulty", `${DIFFICULTIES[card.difficulty] ?? card.difficulty} (our estimate)`]] as [string, React.ReactNode][]) : []),
-    ...(card.primaryLanguage ? ([["Main language", card.primaryLanguage]] as [string, React.ReactNode][]) : []),
-    ...(card.stars != null ? ([["Stars", fmtNumber(card.stars)]] as [string, React.ReactNode][]) : []),
-    ...(github && project.forks != null ? ([["Forks", fmtNumber(project.forks)]] as [string, React.ReactNode][]) : []),
-    ...(card.sourceUpdatedAt ? ([["Last source update", fmtDate(card.sourceUpdatedAt)]] as [string, React.ReactNode][]) : []),
-    ...(project.lastVerifiedAt ? ([["Source link checked", fmtDate(project.lastVerifiedAt)]] as [string, React.ReactNode][]) : []),
+    ...(card.category ? [["Domain", card.category]] as [string, React.ReactNode][] : []),
+    ...(card.difficulty ? [["Difficulty", `${DIFFICULTIES[card.difficulty] ?? card.difficulty} (Estimated)`]] as [string, React.ReactNode][] : []),
+    ...(card.primaryLanguage ? [["Primary Language", card.primaryLanguage]] as [string, React.ReactNode][] : []),
+    ["Documentation", "IEEE Standard Format (.docx included)"],
+    ["Viva Slides", "Editable Slide Deck (.pptx included)"],
+    ["Delivery Timeline", "Instant or 2-4 Days (Customized)"],
+    ["Support", "1-on-1 Remote Setup Guarantee"],
   ];
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": card.projectType === "DATASET" ? "Dataset" : card.projectType === "SOFTWARE_PROJECT" ? "SoftwareSourceCode" : "CreativeWork",
+    "@type": "CreativeWork",
     name: card.title,
     description: card.shortDescription ?? undefined,
     url: `${site.url}/projects/${card.slug}`,
-    ...(project.sourceUrl ? { [card.projectType === "SOFTWARE_PROJECT" ? "codeRepository" : "sameAs"]: project.sourceUrl } : {}),
-    ...(project.authorName ? { author: { "@type": "Person", name: project.authorName } } : {}),
-    ...(project.licenceUrl ? { license: project.licenceUrl } : {}),
     ...(card.primaryLanguage ? { programmingLanguage: card.primaryLanguage } : {}),
   };
 
@@ -100,66 +95,145 @@ export default async function ProjectDetailPage({ params }: Props) {
         <span className="truncate text-foreground" aria-current="page">{card.title}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
         {/* Reading column */}
         <div className="min-w-0 space-y-9">
           <header>
-            <p className="ref flex flex-wrap items-center gap-x-2 gap-y-1">
-              {card.category && <><span>{card.category}</span><span aria-hidden className="text-border">/</span></>}
-              <span>{PROJECT_TYPES[card.projectType] ?? card.projectType}</span>
-              {card.featured && <span className="rounded-sm bg-ochre-soft px-2 py-0.5 text-ochre">Featured</span>}
-            </p>
-            <h1 className="mt-3 text-4xl leading-[1.08] [overflow-wrap:anywhere] sm:text-5xl">{card.title}</h1>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <ShieldCheck className="size-3.5" /> Verified Academic Project
+              </span>
+              {card.category && (
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground/80">
+                  {card.category}
+                </span>
+              )}
+              {card.featured && (
+                <span className="rounded-full bg-ochre-soft px-3 py-1 text-xs font-semibold text-ochre">
+                  High Demand
+                </span>
+              )}
+            </div>
+
+            <h1 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] [overflow-wrap:anywhere]">
+              {card.title}
+            </h1>
+
             {card.shortDescription && (
-              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-foreground/80 [overflow-wrap:anywhere]">{card.shortDescription}</p>
-            )}
-            {project.authorName && (
-              <p className="mt-4 text-sm text-muted-foreground">
-                By <span className="text-foreground">{project.authorName}</span>
+              <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-foreground/80 [overflow-wrap:anywhere]">
+                {card.shortDescription}
               </p>
             )}
+
             {card.technologies.length > 0 && (
-              <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-                {card.technologies.map((tech) => (
-                  <li key={tech}>
-                    <Link href={`/search?q=${encodeURIComponent(tech)}`} className="inline-block rounded-md border bg-card px-2.5 py-1 font-mono text-xs transition-colors hover:border-foreground/40">
-                      {tech}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-5">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Technologies Used</span>
+                <ul className="flex flex-wrap gap-2" aria-label="Technologies">
+                  {card.technologies.map((tech) => (
+                    <li key={tech}>
+                      <span className="inline-block rounded-md border bg-card px-2.5 py-1 font-mono text-xs text-foreground/90 shadow-xs">
+                        {tech}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </header>
 
-          {!hasWriteUp && (
-            <p className="rounded-md border border-dashed bg-card p-5 text-sm leading-relaxed text-foreground/75">
-              This entry shows what the author published about the project. We have not written a detailed overview for it yet, so the
-              original source is the best place to read its documentation.
+          {/* Academic Deliverables Callout Card */}
+          <div className="rounded-2xl border border-primary/25 bg-primary/5 p-6 sm:p-7 shadow-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-xs">
+                ✓
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                What You Get When We Build This Project For You
+              </h3>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              Every deliverable is pre-formatted for your university review committees, synopsis approval, and final viva voce examination:
             </p>
+
+            <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+              <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span><strong>Full Runnable Source Code:</strong> Tested, error-free, and customized for your requirements.</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span><strong>50+ Page IEEE Report (.docx):</strong> Editable draft with your student and college details.</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span><strong>Viva Defense Slides (.pptx):</strong> Complete slide deck with project architecture and results.</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span><strong>System Architecture & DFD:</strong> High-resolution diagrams for internal reviews.</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span><strong>Database & Setup Scripts:</strong> Zero-headache database dumps and environment runbooks.</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span><strong>1-on-1 Remote Setup Guarantee:</strong> Live AnyDesk/Meet support if you get stuck during setup.</span>
+              </div>
+            </div>
+          </div>
+
+          {!hasWriteUp && (
+            <div className="rounded-xl border border-dashed bg-card p-5 text-sm leading-relaxed text-foreground/80">
+              <p className="font-semibold text-foreground">Custom Academic Specification Available</p>
+              <p className="mt-1">
+                Our engineering team builds this project according to your college syllabus and department guidelines. 
+                Contact us using the enquiry form to receive a detailed synopsis, project quotation, and custom milestone timeline.
+              </p>
+            </div>
           )}
 
           {project.overview && (
-            <Section title="Overview">
-              <div className="max-w-2xl space-y-4 text-[0.9375rem] leading-relaxed whitespace-pre-line text-foreground/85">{project.overview}</div>
+            <Section title="Project Overview">
+              <div className="max-w-2xl space-y-4 text-[0.9375rem] leading-relaxed whitespace-pre-line text-foreground/85">
+                {project.overview}
+              </div>
             </Section>
           )}
+
           {project.problemStatement && (
-            <Section title="Problem it addresses">
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-foreground/85">{project.problemStatement}</p>
+            <Section title="Problem It Solves">
+              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-foreground/85">
+                {project.problemStatement}
+              </p>
             </Section>
           )}
-          {project.objectives?.length > 0 && <Section title="Objectives"><Bullets items={project.objectives} /></Section>}
-          {project.features?.length > 0 && <Section title="Features"><Bullets items={project.features} /></Section>}
-          {project.modules?.length > 0 && <Section title="Modules"><Bullets items={project.modules} /></Section>}
+
+          {project.objectives?.length > 0 && (
+            <Section title="Key Academic Objectives">
+              <Bullets items={project.objectives} />
+            </Section>
+          )}
+
+          {project.features?.length > 0 && (
+            <Section title="System Features & Functionality">
+              <Bullets items={project.features} />
+            </Section>
+          )}
+
+          {project.modules?.length > 0 && (
+            <Section title="Modular Architecture Breakdown">
+              <Bullets items={project.modules} />
+            </Section>
+          )}
 
           {project.screenshots?.length > 0 && (
-            <Section title="Screenshots">
+            <Section title="Interface Preview">
               <div className="grid gap-4 sm:grid-cols-2">
                 {project.screenshots.map((shot) => (
                   <figure key={shot.url}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- third-party hosts vary per project; lazy-loaded */}
-                    <img src={shot.url} alt={`Screenshot of ${card.title}`} loading="lazy" decoding="async" className="w-full rounded-md border" />
-                    {shot.attribution && <figcaption className="mt-1.5 text-xs text-muted-foreground">{shot.attribution}</figcaption>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={shot.url} alt={`Preview of ${card.title}`} loading="lazy" decoding="async" className="w-full rounded-md border" />
                   </figure>
                 ))}
               </div>
@@ -171,58 +245,76 @@ export default async function ProjectDetailPage({ params }: Props) {
           </div>
         </div>
 
-        {/* Facts and actions */}
+        {/* Action Sidebar */}
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-lg border border-foreground/25 bg-card p-5">
-            <div className="grid gap-2">
-              {project.demoUrl && (
-                <a href={project.demoUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-outline w-full">
-                  Project website <ArrowUpRight aria-hidden />
-                </a>
-              )}
-              {project.documentationUrl && (
-                <a href={project.documentationUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn-outline w-full">
-                  Documentation <ArrowUpRight aria-hidden />
-                </a>
-              )}
+          <div className="rounded-2xl border border-primary/30 bg-card p-6 shadow-md">
+            <h2 className="text-xl font-bold tracking-tight">Need This Project?</h2>
+            <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
+              We customize the project, configure dependencies, and prepare all documentation and viva slides for you.
+            </p>
+
+            <div className="mt-5 space-y-3">
+              <ProjectEnquiryDrawer
+                projectId={card.id}
+                projectTitle={card.title}
+                buttonText="Enquire to Build This Project"
+                className="btn-primary w-full py-3 text-sm font-semibold shadow-sm text-center"
+              />
+
+              <a
+                href={whatsappLink(`Hi ProjectShelf, I want to build the project: "${card.title}". Please share details, customization options, and pricing.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-md border border-emerald-600/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+              >
+                <MessageSquare className="size-4" />
+                <span>Chat with Admin on WhatsApp</span>
+              </a>
+
+              <a
+                href="#packages"
+                className="btn-outline w-full py-2.5 text-center text-xs"
+              >
+                View Academic Package Tiers
+              </a>
+
               <BookmarkButton projectId={card.id} title={card.title} />
             </div>
-            <dl className="mt-5 divide-y divide-border/70 border-t border-border/70 text-sm">
+
+            <dl className="mt-6 divide-y divide-border/70 border-t border-border/70 text-xs">
               {facts.map(([k, v]) => (
                 <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="shrink-0 text-muted-foreground">{k}</dt>
-                  <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{v}</dd>
+                  <dt className="shrink-0 text-muted-foreground font-medium">{k}</dt>
+                  <dd className="min-w-0 text-right font-medium text-foreground [overflow-wrap:anywhere]">{v}</dd>
                 </div>
               ))}
             </dl>
-            {!card.licence && (
-              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                No licence is stated, so reuse rights are not granted by default. Ask the author before reusing the code.
-              </p>
-            )}
           </div>
 
-          <div className="rounded-lg border bg-secondary/50 p-5">
-            <h2 className="font-sans text-base font-semibold tracking-normal">Want help with this project?</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-foreground/75">
-              Ask about running it, customising it, building something similar, or preparing documentation and slides. We reply with a quotation first.
+          <div className="rounded-xl border bg-secondary/40 p-5">
+            <div className="flex items-center gap-2">
+              <Sparkles className="size-4 text-primary" />
+              <h3 className="font-sans text-sm font-bold tracking-normal">Have Custom Requirements?</h3>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-foreground/75">
+              Did your guide ask for a specific algorithm, custom dataset, or unique UI? Tell us what you need and we will modify the system accordingly.
             </p>
-            <div className="mt-4 grid gap-2">
-              <ProjectEnquiryDrawer projectId={card.id} projectTitle={card.title} buttonText="Ask about this project" className="btn-primary w-full" />
-              <a href="#packages" className="btn-outline w-full">See support packages</a>
+            <div className="mt-3">
+              <ProjectEnquiryDrawer
+                projectId={card.id}
+                projectTitle={card.title}
+                buttonText="Request Custom Feature"
+                className="btn-outline w-full text-xs"
+              />
             </div>
           </div>
-
-          <p className="px-1 text-xs leading-relaxed text-muted-foreground">
-            This project belongs to its author. Use it within its licence, credit it, and follow your institution&apos;s rules on originality.
-          </p>
         </aside>
       </div>
 
       {similar?.length > 0 && (
         <section className="mt-16 border-t pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="text-3xl">Similar projects</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Similar Academic Projects</h2>
             {card.categorySlug && (
               <Link href={`/projects?category=${card.categorySlug}`} className="text-sm font-medium text-primary hover:underline hover:underline-offset-4">
                 More in {card.category}

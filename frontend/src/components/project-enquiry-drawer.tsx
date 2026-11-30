@@ -5,6 +5,7 @@ import { CheckCircle2, MessageSquare, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { whatsappLink } from "@/lib/site";
 
 type Props = {
   projectId?: number;
@@ -29,7 +30,7 @@ export function ProjectEnquiryDrawer({
     email: me?.email ?? "",
     phone: "",
     college: "",
-    serviceType: "SETUP_ASSISTANCE",
+    serviceType: "REQUEST_PROJECT",
     preferredChannel: "EMAIL",
     requirements: projectTitle
       ? `Hi, I am interested in implementing "${projectTitle}" for my college project. I would like help with setting up the project and understanding the architecture.`
@@ -105,26 +106,38 @@ export function ProjectEnquiryDrawer({
 
             {submitted ? (
               <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <div className="flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   <CheckCircle2 className="size-8" />
                 </div>
-                <h3 className="mt-4 text-2xl font-bold">Enquiry Received</h3>
+                <h3 className="mt-4 text-2xl font-bold">Enquiry Received!</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Your reference ID is <strong className="font-mono text-foreground">{submitted}</strong>.
                 </p>
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                  We have recorded your request. Our technical mentors will review your requirements and reach out via {formData.preferredChannel === "WHATSAPP" ? "WhatsApp" : "email"} with next steps and guidance.
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground max-w-md">
+                  We have recorded your project request. Our engineering team will review your specifications and contact you via {formData.preferredChannel === "WHATSAPP" ? "WhatsApp" : "email"}.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    setSubmitted(null);
-                  }}
-                  className="btn-primary mt-6"
-                >
-                  Done
-                </button>
+
+                <div className="mt-5 flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+                  <a
+                    href={whatsappLink(`Hi ProjectShelf, I submitted enquiry #${submitted} for "${projectTitle || "Academic Project"}". Can we discuss the requirements and timeline?`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-md border border-emerald-600/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400"
+                  >
+                    <MessageSquare className="size-4" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      setSubmitted(null);
+                    }}
+                    className="btn-primary flex-1 py-2.5 text-xs"
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             ) : (
               <div>
@@ -195,15 +208,15 @@ export function ProjectEnquiryDrawer({
                         onChange={(e) => setFormData({ ...formData, serviceType: e.target.value })}
                         className="field mt-1 text-xs"
                       >
-                        <option value="REPORT_PACK">Academic Report & PPT Pack (₹1,299)</option>
+                        <option value="REQUEST_PROJECT">Complete Project Build (Turnkey)</option>
+                        <option value="CUSTOMIZE">Custom Feature & Module Development</option>
+                        <option value="SIMILAR_PROJECT">Build a Similar Project</option>
+                        <option value="REPORT_PACK">Academic IEEE Report & PPT Pack (₹1,299)</option>
                         <option value="RUN_PACK">Setup & Run Pack (₹699)</option>
-                        <option value="VIVA_MENTORSHIP">Complete Viva Defense & Mentorship (₹2,499)</option>
-                        <option value="SETUP_ASSISTANCE">Environment Setup & Execution</option>
-                        <option value="VIVA_PREPARATION">Viva Voce Preparation & Q&A</option>
-                        <option value="CODE_WALKTHROUGH">Code Walkthrough & Explanation</option>
-                        <option value="CUSTOMISATION">Custom Module Development</option>
-                        <option value="FULL_IMPLEMENTATION">End-to-End Implementation</option>
-                        <option value="GENERAL">General Guidance / Consultation</option>
+                        <option value="VIVA_MENTORSHIP">Viva Defense Mentorship & Walkthrough (₹2,499)</option>
+                        <option value="DOCUMENTATION_PPT">Documentation & Slides Preparation</option>
+                        <option value="GUIDANCE">Technical Guidance & Code Walkthrough</option>
+                        <option value="CONSULTATION">General Consultation</option>
                       </select>
                     </div>
 

@@ -10,9 +10,9 @@ import { type Home } from "@/lib/types";
 export const revalidate = 60;
 
 const STEPS = [
-  ["Browse the catalogue", "Search by topic or technology, or start from a category. Every entry says where it came from and what kind of resource it is."],
-  ["Read before you decide", "Each page lists the technologies, the licence the author chose and a link to the original source, so you can judge it yourself."],
-  ["Ask when you want help", "Send an enquiry to get help running, understanding, customising or building something similar. We reply with a quotation first."],
+  ["Explore Project Concepts", "Search by domain, AI model, or technology stack. Review real-world problem statements, system architectures, and module specifications."],
+  ["Select Academic Deliverables", "Choose a complete turnkey kit (runnable code, 50+ page IEEE report, viva presentation slides) or request custom features."],
+  ["We Build & Deliver", "Our engineering team configures the project, refactors the codebase, generates all university documentation, and guarantees 1-on-1 setup."],
 ];
 
 const SERVICES = [
@@ -64,12 +64,12 @@ export default async function HomePage() {
             <p className="ref">
               Project catalogue{total > 0 && <> · {total} {total === 1 ? "entry" : "entries"} listed</>}
             </p>
-            <h1 className="mt-4 text-[2.6rem] leading-[1.05] sm:text-6xl">
-              Find a project <span className="italic text-primary">worth building on.</span>
+            <h1 className="mt-4 text-[2.6rem] leading-[1.05] sm:text-6xl font-bold tracking-tight">
+              Academic projects <span className="italic text-primary font-serif font-normal">built to score top marks.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-foreground/75">
-              Open-source projects, notebooks and datasets from GitHub and Kaggle, organised for college minor and major projects.
-              Each entry shows its author, source and licence. Ask us when you want help with one.
+              Curated final-year and semester engineering projects across AI, Web, Cloud, and Data Science.
+              We customize the code, prepare 50+ page IEEE reports, viva defense slides, and guarantee error-free local setup.
             </p>
             <SearchBox size="lg" className="mt-8 max-w-xl" />
             {categories.length > 0 && (
